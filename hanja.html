@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>한자 배우기</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans KR',sans-serif;background:linear-gradient(135deg,#fef9f0,#fde8c8);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px 12px 36px;}
+.screen{display:none;flex-direction:column;align-items:center;width:100%;max-width:600px;gap:12px;}
+.screen.on{display:flex;}
+.topbar{width:100%;display:flex;align-items:center;justify-content:space-between;background:white;border-radius:16px;padding:10px 18px;box-shadow:0 4px 14px rgba(90,62,27,.1);}
+.tb-name{font-size:.95rem;font-weight:900;color:#5a3e1b;}
+.tb-score{background:linear-gradient(135deg,#f9a825,#e65100);color:white;border-radius:50px;padding:5px 16px;font-size:.95rem;font-weight:900;}
+.card{background:white;border-radius:22px;box-shadow:0 6px 28px rgba(90,62,27,.12);padding:24px 18px 20px;width:100%;}
+.game-logo{font-size:2.2rem;font-weight:900;color:#5a3e1b;text-align:center;}
+.game-sub{font-size:.9rem;color:#9b7a4a;text-align:center;}
+.name-sect{display:flex;flex-direction:column;gap:11px;width:100%;}
+.sec-lbl{font-size:.78rem;font-weight:700;color:#b08850;letter-spacing:2px;text-align:center;}
+.presets{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.pBtn{background:#fffbe8;border:3px solid #e8d5b0;border-radius:50px;padding:11px 28px;font-size:1.05rem;font-weight:900;color:#5a3e1b;cursor:pointer;transition:all .2s;font-family:inherit;}
+.pBtn:hover,.pBtn.sel{background:linear-gradient(135deg,#f9a825,#e65100);border-color:transparent;color:white;transform:translateY(-2px);}
+.divrow{display:flex;align-items:center;gap:8px;color:#cca96a;font-size:.8rem;font-weight:700;}
+.divrow::before,.divrow::after{content:'';flex:1;height:1px;background:#e8d5b0;}
+.nInput{width:100%;border:3px solid #e8d5b0;border-radius:13px;padding:12px 14px;font-size:1.05rem;font-weight:700;color:#5a3e1b;font-family:inherit;outline:none;text-align:center;transition:border-color .2s;}
+.nInput:focus{border-color:#f9a825;}
+.bigBtn{width:100%;border:none;border-radius:50px;padding:14px;font-size:1.05rem;font-weight:900;cursor:pointer;font-family:inherit;transition:all .2s;}
+.bigBtn.org{background:linear-gradient(135deg,#f9a825,#e65100);color:white;}
+.bigBtn.blu{background:linear-gradient(135deg,#42a5f5,#1565c0);color:white;}
+.bigBtn:hover{transform:translateY(-2px);box-shadow:0 5px 16px rgba(0,0,0,.18);}
+.bigBtn:disabled{opacity:.3;cursor:default;transform:none;box-shadow:none;}
+.sec-ttl{font-size:.78rem;font-weight:700;color:#b08850;letter-spacing:2px;align-self:flex-start;}
+.cat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;width:100%;}
+.catCard{border-radius:17px;padding:15px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;transition:all .2s;position:relative;}
+.catCard:hover{transform:translateY(-4px);box-shadow:0 8px 20px rgba(0,0,0,.14);}
+.c-em{font-size:2rem;}.c-nm{font-size:.9rem;font-weight:900;color:white;}.c-ct{font-size:.68rem;font-weight:700;color:rgba(255,255,255,.78);}
+.done-b{position:absolute;top:6px;right:8px;background:white;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:.72rem;}
+.sb{background:white;border-radius:16px;overflow:hidden;width:100%;}
+.sb-head{background:linear-gradient(135deg,#1a237e,#283593);padding:10px 15px;}
+.sb-htxt{font-size:.74rem;font-weight:700;color:rgba(255,255,255,.7);letter-spacing:2px;}
+.sb-body{padding:6px 0;}
+.sb-row{display:flex;align-items:center;padding:8px 14px;border-bottom:1px solid #f5f5f5;gap:5px;}
+.sb-row:last-child{border-bottom:none;}
+.sb-rank{font-size:.9rem;width:26px;}.sb-pn{font-size:.9rem;font-weight:700;color:#5a3e1b;flex:1;}
+.sb-bw{width:64px;height:6px;background:#f0f0f0;border-radius:10px;}
+.sb-b{height:100%;background:linear-gradient(90deg,#f9a825,#e65100);border-radius:10px;transition:width .5s;}
+.sb-pts{font-size:.9rem;font-weight:900;color:#e65100;width:40px;text-align:right;}
+.sb-mt{padding:10px 14px;font-size:.85rem;color:#9b7a4a;}
+.phase-row{display:flex;gap:6px;justify-content:center;width:100%;}
+.ph-dot{display:flex;flex-direction:column;align-items:center;gap:3px;opacity:.35;transition:opacity .25s;cursor:pointer;}
+.ph-dot.act{opacity:1;}
+.ph-circle{width:30px;height:30px;border-radius:50%;border:2px solid #e8d5b0;background:white;display:flex;align-items:center;justify-content:center;font-size:.9rem;transition:all .2s;}
+.ph-dot.act .ph-circle{background:linear-gradient(135deg,#f9a825,#e65100);border-color:transparent;}
+.ph-label{font-size:.58rem;font-weight:700;color:#b08850;white-space:nowrap;}
+.char-list-wrap{width:100%;background:white;border-radius:16px;padding:10px 14px;box-shadow:0 4px 14px rgba(90,62,27,.09);}
+.char-list-ttl{font-size:.72rem;font-weight:700;color:#b08850;letter-spacing:2px;margin-bottom:8px;}
+.char-list{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;}
+.char-list::-webkit-scrollbar{display:none;}
+.char-chip{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:3px;background:#fffbe8;border:2px solid #e8d5b0;border-radius:12px;padding:8px 10px;cursor:pointer;transition:all .18s;min-width:48px;}
+.char-chip:hover{border-color:#f9a825;transform:translateY(-2px);}
+.char-chip.cur{background:linear-gradient(135deg,#f9a825,#e65100);border-color:transparent;}
+.char-chip.visited{background:#e8f5e9;border-color:#81c784;}
+.char-chip.cur.visited{background:linear-gradient(135deg,#f9a825,#e65100);border-color:transparent;}
+.chip-hj{font-size:1.4rem;font-weight:900;color:#1a237e;line-height:1;}
+.char-chip.cur .chip-hj{color:white;}
+.char-chip.visited .chip-hj{color:#2e7d32;}
+.char-chip.cur.visited .chip-hj{color:white;}
+.chip-rd{font-size:.58rem;font-weight:700;color:#b08850;}
+.char-chip.cur .chip-rd{color:rgba(255,255,255,.85);}
+.char-chip.visited .chip-rd{color:#4caf50;}
+.char-chip.cur.visited .chip-rd{color:rgba(255,255,255,.85);}
+.chip-done{font-size:.6rem;}
+.char-ctr{font-size:.8rem;color:#9b7a4a;font-weight:700;align-self:flex-end;}
+.orig-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;}
+.orig-ttl{font-size:.78rem;font-weight:700;color:#b08850;letter-spacing:2px;}
+.orig-steps{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;flex-wrap:wrap;}
+.orig-step{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fffbe8;border:2px solid #f0dda0;border-radius:14px;padding:14px 10px;min-width:90px;flex:1;max-width:130px;opacity:0;transform:translateY(14px);transition:all .5s;}
+.orig-step.show{opacity:1;transform:translateY(0);}
+.orig-step .s-em{font-size:2.8rem;line-height:1;}
+.orig-step svg{width:60px;height:60px;}
+.orig-step .s-hj{font-size:3.4rem;font-weight:900;color:#1a237e;line-height:1;}
+.orig-step .s-lbl{font-size:.66rem;font-weight:700;color:#9b7a4a;text-align:center;}
+.orig-arr{font-size:1.4rem;color:#cca96a;flex-shrink:0;opacity:0;transition:opacity .4s;}
+.orig-arr.show{opacity:1;}
+.orig-story{background:#fff3e0;border-radius:12px;padding:12px 16px;font-size:.92rem;color:#5a3e1b;line-height:1.7;text-align:center;max-width:420px;opacity:0;transition:opacity .5s .5s;}
+.orig-story.show{opacity:1;}
+.quiz-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;}
+.q-pic{font-size:5.2rem;line-height:1;animation:popIn .35s ease;}
+.q-lbl{font-size:.76rem;font-weight:700;color:#b08850;letter-spacing:2px;}
+.q-hint{font-size:.88rem;color:#9b7a4a;}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:100%;}
+.ch{background:#fffbe8;border:3px solid #e8d5b0;border-radius:13px;padding:14px 5px;font-size:2.2rem;font-weight:900;color:#1a237e;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:all .18s;user-select:none;font-family:'Noto Sans KR',sans-serif;}
+.ch .cr{font-size:.66rem;font-weight:700;color:#b08850;}
+.ch:hover:not([disabled]){transform:translateY(-3px);border-color:#f9a825;background:#fff8e1;}
+.ch.correct{background:#e8f5e9;border-color:#43a047;color:#2e7d32;}
+.ch.wrong{background:#ffebee;border-color:#e53935;}
+.q-fb{font-size:.95rem;font-weight:700;min-height:24px;text-align:center;}
+.q-fb.ok{color:#2e7d32;}.q-fb.no{color:#c62828;}
+.read-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;}
+.flip-outer{width:100%;max-width:320px;perspective:900px;cursor:pointer;}
+.flip-inner{width:100%;height:240px;position:relative;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.4,2,.55,.44);}
+.flip-inner.flipped{transform:rotateY(180deg);}
+.fface{position:absolute;width:100%;height:100%;border-radius:18px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;}
+.ffront{background:linear-gradient(135deg,#e3f2fd,#bbdefb);border:3px solid #90caf9;}
+.fback{background:linear-gradient(135deg,#fff8e1,#ffecb3);border:3px solid #ffe082;transform:rotateY(180deg);}
+.f-hj{font-size:6rem;font-weight:900;color:#1a237e;line-height:1;}
+.f-rd{font-size:1.5rem;font-weight:900;color:#1565c0;letter-spacing:5px;}
+.f-mn{font-size:.9rem;font-weight:700;color:#5c7a9e;}
+.f-hint{font-size:.72rem;color:#90a4ae;}
+.b-pic{font-size:3.6rem;}.b-txt{font-size:.9rem;color:#5a3e1b;line-height:1.65;text-align:center;}
+.speak-btn{background:linear-gradient(135deg,#f9a825,#e65100);color:white;border:none;border-radius:50px;padding:10px 28px;font-size:.9rem;font-weight:700;cursor:pointer;font-family:inherit;transition:transform .2s;}
+.speak-btn:hover{transform:translateY(-2px);}
+.rel-wrap{display:flex;flex-direction:column;align-items:center;gap:11px;width:100%;}
+.rel-ttl{font-size:.76rem;font-weight:700;color:#b08850;letter-spacing:2px;}
+.rel-sub{font-size:.85rem;color:#9b7a4a;text-align:center;}
+.rel-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%;}
+.rcard{background:#fffbe8;border:2px solid #e8d5b0;border-radius:14px;padding:13px 9px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;transition:all .2s;}
+.rcard:hover{transform:translateY(-3px);border-color:#f9a825;background:#fff8e1;}
+.r-em{font-size:2rem;}.r-hj{font-size:1.4rem;font-weight:900;color:#1a237e;}
+.r-hj .hl{color:#e65100;}.r-rd{font-size:.76rem;font-weight:700;color:#1565c0;letter-spacing:1px;}
+.r-mn{font-size:.72rem;color:#9b7a4a;text-align:center;}
+.special{background:linear-gradient(135deg,#e8f5e9,#c8e6c9);border:2px solid #81c784;border-radius:13px;padding:13px;width:100%;display:flex;flex-direction:column;align-items:center;gap:7px;}
+.sp-ttl{font-size:.72rem;font-weight:700;color:#2e7d32;letter-spacing:1px;}
+.sp-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;}
+.sp-item{display:flex;flex-direction:column;align-items:center;gap:2px;}
+.sp-hj{font-size:2rem;font-weight:900;color:#1a237e;}.sp-lb{font-size:.62rem;font-weight:700;color:#5a3e1b;}
+.sp-arr{font-size:1.2rem;color:#81c784;}
+.nav-row{display:flex;align-items:center;gap:10px;margin-top:4px;}
+.nav-btn{background:white;border:2px solid #e0e0e0;border-radius:50px;padding:9px 22px;font-size:.88rem;font-weight:700;color:#5a3e1b;cursor:pointer;font-family:inherit;transition:all .2s;}
+.nav-btn:hover:not(:disabled){background:#fff3e0;border-color:#f9a825;}
+.nav-btn:disabled{opacity:.28;cursor:default;}
+.nav-btn.pri{background:linear-gradient(135deg,#f9a825,#e65100);color:white;border-color:transparent;}
+.nav-btn.pri:hover{transform:translateY(-2px);box-shadow:0 4px 14px rgba(230,81,0,.28);}
+.comp-in{display:flex;flex-direction:column;align-items:center;gap:10px;}
+.c-em2{font-size:4.2rem;}.c-ttl{font-size:1.6rem;font-weight:900;color:#5a3e1b;}
+.c-msg{font-size:.9rem;color:#9b7a4a;}
+.earned{background:linear-gradient(135deg,#f9a825,#e65100);color:white;border-radius:50px;padding:8px 24px;font-size:1rem;font-weight:900;}
+.comp-btns{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;width:100%;}
+.cBtn{border:none;border-radius:50px;padding:10px 22px;font-size:.88rem;font-weight:700;cursor:pointer;font-family:inherit;transition:transform .2s;}
+.cBtn.home{background:linear-gradient(135deg,#f9a825,#e65100);color:white;}
+.cBtn.again{background:#f0f0f0;color:#5a3e1b;}
+.cBtn:hover{transform:translateY(-2px);}
+.plus-anim{position:fixed;top:38%;right:16px;font-size:1.7rem;font-weight:900;color:#e65100;pointer-events:none;z-index:999;animation:floatUp .9s ease forwards;}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0);}100%{opacity:0;transform:translateY(-65px);}}
+@keyframes popIn{from{transform:scale(.55);opacity:0;}to{transform:scale(1);opacity:1;}}
+</style>
+</head>
+<body>
+<div class="screen on" id="sName">
+  <div class="game-logo">🀄 한자 배우기</div>
+  <p class="game-sub">이름을 골라 시작해요!</p>
+  <div class="card name-sect">
+    <div class="sec-lbl">내 이름을 눌러요</div>
+    <div class="presets">
+      <button class="pBtn" id="pb0" onclick="pickPreset('이아윤',0)">이아윤</button>
+      <button class="pBtn" id="pb1" onclick="pickPreset('이로운',1)">이로운</button>
+    </div>
+    <div class="divrow">또는 직접 쓰기</div>
+    <input class="nInput" id="nIn" type="text" placeholder="이름 입력" maxlength="8" oninput="onType()"/>
+    <button class="bigBtn org" id="startBtn" onclick="doStart()" disabled>시작하기 🚀</button>
+  </div>
+</div>
+<div class="screen" id="sHome">
+  <div class="topbar"><div class="tb-name" id="hName">이아윤 👋</div><div class="tb-score">⭐ <span id="hScore">0</span>점</div></div>
+  <div class="sec-ttl">배울 주제를 골라봐요!</div>
+  <div class="cat-grid" id="catGrid"></div>
+  <div class="sec-ttl">점수판 🏆</div>
+  <div class="sb"><div class="sb-head"><div class="sb-htxt">SCOREBOARD</div></div><div class="sb-body" id="sbBody"></div></div>
+  <button class="bigBtn blu" onclick="switchPlayer()">👤 다른 친구로 바꾸기</button>
+</div>
+<div class="screen" id="sLearn">
+  <div class="topbar"><div class="tb-name" id="lName">이아윤</div><div class="tb-score">⭐ <span id="lScore">0</span>점</div></div>
+  <div class="phase-row" id="phaseRow">
+    <div class="ph-dot act" onclick="goPhase(0)"><div class="ph-circle">🖼️</div><div class="ph-label">유래 보기</div></div>
+    <div class="ph-dot" onclick="goPhase(1)"><div class="ph-circle">❓</div><div class="ph-label">단어 맞추기</div></div>
+    <div class="ph-dot" onclick="goPhase(2)"><div class="ph-circle">🔊</div><div class="ph-label">읽어보기</div></div>
+    <div class="ph-dot" onclick="goPhase(3)"><div class="ph-circle">📚</div><div class="ph-label">관련 한자</div></div>
+  </div>
+  <div class="char-list-wrap"><div class="char-list-ttl">한자 목록 — 탭하면 바로 이동해요!</div><div class="char-list" id="charList"></div></div>
+  <div class="char-ctr" id="charCtr">1 / 6번째 한자</div>
+  <div class="card" id="learnCard"></div>
+  <div class="nav-row">
+    <button class="nav-btn" id="prevPhBtn" onclick="goPhase(curPhase-1)">◀ 이전</button>
+    <button class="nav-btn pri" id="nextPhBtn" onclick="onNext()">다음 ▶</button>
+  </div>
+</div>
+<div class="screen" id="sComp">
+  <div class="topbar"><div class="tb-name" id="cpName">이아윤</div><div class="tb-score">⭐ <span id="cpScore">0</span>점</div></div>
+  <div class="card comp-in">
+    <div class="c-em2" id="cpEm">🎉</div>
+    <div class="c-ttl" id="cpTtl">잘했어요!</div>
+    <div class="c-msg" id="cpMsg"></div>
+    <div class="earned" id="cpEarned">+0점 획득!</div>
+  </div>
+  <div class="comp-btns">
+    <button class="cBtn home" onclick="goHome()">🏠 주제 고르기</button>
+    <button class="cBtn again" onclick="retryCat()">🔄 다시 하기</button>
+  </div>
+</div>
+<script>
+const R={'一':'일','二':'이','三':'삼','四':'사','五':'오','六':'육','七':'칠','八':'팔','九':'구','十':'십','百':'백','千':'천','萬':'만','山':'산','水':'수','火':'화','木':'목','金':'금','土':'토','天':'천','地':'지','風':'풍','雨':'우','月':'월','日':'일','人':'인','口':'구','手':'수','足':'족','目':'목','耳':'이','父':'부','母':'모','兄':'형','弟':'제','子':'자','女':'녀','東':'동','西':'서','南':'남','北':'북','大':'대','中':'중','小':'소','上':'상','下':'하','先':'선','生':'생','學':'학','校':'교','王':'왕','年':'년','林':'림','森':'삼'};
+const SVG={'山':'<svg viewBox="0 0 100 70"><polyline points="50,8 78,60 22,60" stroke="#795548" stroke-width="5" fill="none" stroke-linejoin="round"/><polyline points="22,60 6,60 26,28" stroke="#795548" stroke-width="4" fill="none" stroke-linejoin="round"/><polyline points="78,60 94,60 74,28" stroke="#795548" stroke-width="4" fill="none" stroke-linejoin="round"/><line x1="3" y1="62" x2="97" y2="62" stroke="#795548" stroke-width="3"/></svg>','水':'<svg viewBox="0 0 100 80"><line x1="50" y1="10" x2="50" y2="70" stroke="#1565c0" stroke-width="5" stroke-linecap="round"/><path d="M18,25 Q28,18 38,28" stroke="#1565c0" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M62,25 Q72,18 82,28" stroke="#1565c0" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M15,45 Q25,38 35,48" stroke="#1565c0" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M65,45 Q75,38 85,48" stroke="#1565c0" stroke-width="4" fill="none" stroke-linecap="round"/></svg>','火':'<svg viewBox="0 0 100 90"><path d="M50,10 Q60,30 55,45 Q70,30 68,50 Q80,38 75,60 Q70,80 50,85 Q30,80 25,60 Q20,38 32,50 Q30,30 45,45 Q40,30 50,10Z" stroke="#e65100" stroke-width="3" fill="none" stroke-linejoin="round"/></svg>','木':'<svg viewBox="0 0 100 90"><line x1="50" y1="8" x2="50" y2="75" stroke="#2e7d32" stroke-width="6" stroke-linecap="round"/><line x1="18" y1="36" x2="82" y2="36" stroke="#2e7d32" stroke-width="5" stroke-linecap="round"/><line x1="50" y1="75" x2="22" y2="88" stroke="#2e7d32" stroke-width="4" stroke-linecap="round"/><line x1="50" y1="75" x2="78" y2="88" stroke="#2e7d32" stroke-width="4" stroke-linecap="round"/></svg>','日':'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" stroke="#f57f17" stroke-width="5" fill="none"/><circle cx="50" cy="50" r="7" fill="#f57f17"/></svg>','月':'<svg viewBox="0 0 100 100"><path d="M62,16 Q28,50 62,84 Q20,78 20,50 Q20,22 62,16Z" stroke="#37474f" stroke-width="5" fill="none" stroke-linejoin="round"/><line x1="30" y1="40" x2="52" y2="40" stroke="#37474f" stroke-width="3" stroke-linecap="round"/><line x1="28" y1="58" x2="50" y2="58" stroke="#37474f" stroke-width="3" stroke-linecap="round"/></svg>','金':'<svg viewBox="0 0 100 90"><line x1="50" y1="5" x2="50" y2="42" stroke="#f57f17" stroke-width="5" stroke-linecap="round"/><line x1="20" y1="22" x2="80" y2="22" stroke="#f57f17" stroke-width="4" stroke-linecap="round"/><line x1="10" y1="42" x2="90" y2="42" stroke="#f57f17" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="62" r="8" stroke="#f57f17" stroke-width="3" fill="none"/><circle cx="50" cy="68" r="8" stroke="#f57f17" stroke-width="3" fill="none"/><circle cx="70" cy="62" r="8" stroke="#f57f17" stroke-width="3" fill="none"/></svg>','土':'<svg viewBox="0 0 100 80"><line x1="50" y1="8" x2="50" y2="58" stroke="#795548" stroke-width="5" stroke-linecap="round"/><line x1="20" y1="30" x2="80" y2="30" stroke="#795548" stroke-width="4" stroke-linecap="round"/><line x1="10" y1="72" x2="90" y2="72" stroke="#795548" stroke-width="5" stroke-linecap="round"/></svg>','天':'<svg viewBox="0 0 100 90"><line x1="15" y1="14" x2="85" y2="14" stroke="#1565c0" stroke-width="5" stroke-linecap="round"/><line x1="50" y1="14" x2="50" y2="50" stroke="#1565c0" stroke-width="5" stroke-linecap="round"/><line x1="20" y1="40" x2="80" y2="40" stroke="#1565c0" stroke-width="4" stroke-linecap="round"/><line x1="50" y1="50" x2="25" y2="80" stroke="#1565c0" stroke-width="4" stroke-linecap="round"/><line x1="50" y1="50" x2="75" y2="80" stroke="#1565c0" stroke-width="4" stroke-linecap="round"/></svg>','大':'<svg viewBox="0 0 100 90"><line x1="50" y1="5" x2="50" y2="80" stroke="#1a237e" stroke-width="5" stroke-linecap="round"/><line x1="10" y1="38" x2="90" y2="38" stroke="#1a237e" stroke-width="5" stroke-linecap="round"/><line x1="50" y1="80" x2="20" y2="88" stroke="#1a237e" stroke-width="4" stroke-linecap="round"/><line x1="50" y1="80" x2="80" y2="88" stroke="#1a237e" stroke-width="4" stroke-linecap="round"/></svg>','王':'<svg viewBox="0 0 100 90"><line x1="15" y1="15" x2="85" y2="15" stroke="#f57f17" stroke-width="5" stroke-linecap="round"/><line x1="15" y1="50" x2="85" y2="50" stroke="#f57f17" stroke-width="4" stroke-linecap="round"/><line x1="10" y1="80" x2="90" y2="80" stroke="#f57f17" stroke-width="5" stroke-linecap="round"/><line x1="50" y1="15" x2="50" y2="80" stroke="#f57f17" stroke-width="4" stroke-linecap="round"/></svg>'};
+const HD={'一':{r:'일',m:'하나',e:'1️⃣',w:['二','三'],story:'하나를 나타내는 가로 한 줄이에요!',flip:'하나! 가장 처음 숫자예요.',words:[{e:'1️⃣',h:'一月',hl:'一',r:'일월',m:'1월'}]},'二':{r:'이',m:'둘',e:'2️⃣',w:['一','三'],story:'두 개의 가로선이 겹쳐있어요.',flip:'둘!',words:[{e:'2️⃣',h:'二月',hl:'二',r:'이월',m:'2월'}]},'三':{r:'삼',m:'셋',e:'3️⃣',w:['二','四'],story:'세 개의 가로선! 하늘·땅·사람을 나타내요.',flip:'셋!',words:[{e:'3️⃣',h:'三月',hl:'三',r:'삼월',m:'3월'}]},'四':{r:'사',m:'넷',e:'4️⃣',w:['三','五'],story:'네모 안에 획이 두 개! 옛날엔 코 모양이었어요.',flip:'넷!',words:[{e:'4️⃣',h:'四月',hl:'四',r:'사월',m:'4월'}]},'五':{r:'오',m:'다섯',e:'5️⃣',w:['四','六'],story:'다섯 손가락을 교차시킨 모양이에요.',flip:'다섯!',words:[{e:'5️⃣',h:'五月',hl:'五',r:'오월',m:'5월'}]},'六':{r:'육',m:'여섯',e:'6️⃣',w:['五','七'],story:'집(텐트) 모양에서 나왔어요.',flip:'여섯!',words:[{e:'6️⃣',h:'六月',hl:'六',r:'육월',m:'6월'}]},'七':{r:'칠',m:'일곱',e:'7️⃣',w:['六','八'],story:'十에서 획 하나를 잘라낸 모양이에요.',flip:'일곱!',words:[{e:'7️⃣',h:'七月',hl:'七',r:'칠월',m:'7월'}]},'八':{r:'팔',m:'여덟',e:'8️⃣',w:['七','九'],story:'두 개가 등을 돌린 모양이에요.',flip:'여덟!',words:[{e:'8️⃣',h:'八月',hl:'八',r:'팔월',m:'8월'}]},'九':{r:'구',m:'아홉',e:'9️⃣',w:['八','十'],story:'구부러진 팔꿈치 모양이에요.',flip:'아홉!',words:[{e:'9️⃣',h:'九月',hl:'九',r:'구월',m:'9월'}]},'十':{r:'십',m:'열',e:'🔟',w:['九','八'],story:'가로와 세로가 교차하는 십자 모양(+)이에요.',flip:'열! 손가락 모두예요.',words:[{e:'🔟',h:'十月',hl:'十',r:'시월',m:'10월'}]},'山':{r:'산',m:'산',e:'🏔️',w:['水','火'],story:'세 개의 뾰족한 봉우리! 가운데가 제일 높아요.',flip:'산! 높이 솟아있어요.',words:[{e:'🏞️',h:'山水',hl:'山',r:'산수',m:'산과 물'},{e:'🥾',h:'登山',hl:'山',r:'등산',m:'산에 오르기'},{e:'🌋',h:'火山',hl:'山',r:'화산',m:'불을 뿜는 산'}]},'水':{r:'수',m:'물',e:'💧',w:['山','木'],story:'가운데 줄기에서 물결이 흘러내려요.',flip:'물! 맑고 시원해요.',words:[{e:'📅',h:'水요일',hl:'水',r:'수요일',m:'한 주의 셋째 날'},{e:'🏊',h:'水泳',hl:'水',r:'수영',m:'물에서 헤엄치기'}]},'火':{r:'화',m:'불',e:'🔥',w:['水','土'],story:'활활 타오르는 불꽃 모양이에요!',flip:'불! 뜨거워요.',words:[{e:'🌋',h:'火山',hl:'火',r:'화산',m:'불을 뿜는 산'},{e:'📅',h:'火요일',hl:'火',r:'화요일',m:'한 주의 둘째 날'}]},'木':{r:'목',m:'나무',e:'🌳',w:['火','金'],story:'줄기, 가지, 뿌리! 나무를 정면에서 그린 그림이에요.',flip:'나무! 초록초록 자라요.',words:[{e:'📅',h:'木요일',hl:'木',r:'목요일',m:'한 주의 넷째 날'},{e:'🔨',h:'木手',hl:'木',r:'목수',m:'나무로 집 짓는 사람'}],special:{title:'木이 여러 개 모이면?',items:[{h:'木',l:'나무 한 그루'},{h:'林',l:'림-작은 숲'},{h:'森',l:'삼-큰 숲'}]}},'金':{r:'금',m:'쇠·금',e:'⭐',w:['木','土'],story:'땅속 금속 덩어리 세 개! 위에 덮개가 있어요.',flip:'금! 반짝반짝 귀해요.',words:[{e:'📅',h:'金요일',hl:'金',r:'금요일',m:'한 주의 다섯째 날'},{e:'💛',h:'黃金',hl:'金',r:'황금',m:'금으로 만든 것'}]},'土':{r:'토',m:'흙·땅',e:'🪨',w:['金','山'],story:'땅에 세운 기둥 모양! 아래 선은 땅이에요.',flip:'흙! 식물이 자라요.',words:[{e:'📅',h:'土요일',hl:'土',r:'토요일',m:'한 주의 여섯째 날'},{e:'🌱',h:'土壤',hl:'土',r:'토양',m:'식물이 자라는 흙'}]},'天':{r:'천',m:'하늘',e:'☁️',w:['地','山'],story:'사람(人) 위에 하늘을 나타내는 큰 선이에요!',flip:'하늘! 파랗게 펼쳐져요.',words:[{e:'🌤️',h:'天氣',hl:'天',r:'천기',m:'날씨'},{e:'😇',h:'天使',hl:'天',r:'천사',m:'하늘의 심부름꾼'}]},'地':{r:'지',m:'땅',e:'🌍',w:['天','水'],story:'흙이 쌓여 만들어진 땅 모양이에요.',flip:'땅! 우리가 서 있는 곳이에요.',words:[{e:'🌍',h:'地球',hl:'地',r:'지구',m:'우리가 사는 행성'},{e:'🗺️',h:'地圖',hl:'地',r:'지도',m:'땅의 모습을 그린 그림'}]},'風':{r:'풍',m:'바람',e:'💨',w:['雨','天'],story:'바람이 빙글빙글 회오리치는 모양이에요!',flip:'바람! 살랑살랑 불어요.',words:[{e:'🪁',h:'風景',hl:'風',r:'풍경',m:'아름다운 자연 모습'}]},'雨':{r:'우',m:'비',e:'🌧️',w:['風','水'],story:'하늘 아래로 빗방울이 뚝뚝 떨어져요!',flip:'비! 우산을 챙겨요.',words:[{e:'🌈',h:'雨後',hl:'雨',r:'우후',m:'비 온 뒤'}]},'日':{r:'일',m:'해·날',e:'☀️',w:['月','火'],story:'동그란 태양 안에 빛을 나타내는 점이에요!',flip:'해! 날마다 동쪽에서 떠요.',words:[{e:'☀️',h:'日요일',hl:'日',r:'일요일',m:'쉬는 날'},{e:'🎂',h:'生日',hl:'日',r:'생일',m:'태어난 날'}]},'月':{r:'월',m:'달',e:'🌙',w:['日','土'],story:'초승달 모양! 달은 항상 모양이 바뀌어요.',flip:'달! 밤하늘에서 빛나요.',words:[{e:'📅',h:'月요일',hl:'月',r:'월요일',m:'한 주의 첫째 날'},{e:'🌕',h:'滿月',hl:'月',r:'만월',m:'꽉 찬 보름달'}]},'人':{r:'인',m:'사람',e:'🧑',w:['口','手'],story:'두 다리로 걷는 사람의 모습이에요!',flip:'사람! 우리 모두예요.',words:[{e:'👥',h:'人口',hl:'人',r:'인구',m:'사람의 수'},{e:'🤝',h:'友人',hl:'人',r:'우인',m:'친구'}]},'口':{r:'구',m:'입',e:'👄',w:['人','耳'],story:'입을 벌린 모양을 정면에서 본 것이에요!',flip:'입! 맛있는 것을 먹어요.',words:[{e:'🚪',h:'入口',hl:'口',r:'입구',m:'들어가는 곳'},{e:'👥',h:'人口',hl:'口',r:'인구',m:'사람의 수'}]},'手':{r:'수',m:'손',e:'✋',w:['足','目'],story:'손가락 다섯 개가 있는 손 모양이에요!',flip:'손! 악수해요.',words:[{e:'👏',h:'拍手',hl:'手',r:'박수',m:'손뼉을 치는 것'},{e:'🤝',h:'握手',hl:'手',r:'악수',m:'손을 잡는 인사'}]},'足':{r:'족',m:'발',e:'🦶',w:['手','口'],story:'발과 발목이 연결된 모양이에요!',flip:'발! 멀리 걸어가요.',words:[{e:'⚽',h:'足球',hl:'足',r:'족구',m:'발로 하는 공 놀이'},{e:'😌',h:'滿足',hl:'足',r:'만족',m:'충분함'}]},'目':{r:'목',m:'눈',e:'👁️',w:['耳','手'],story:'눈동자가 있는 눈 모양이에요!',flip:'눈! 세상을 바라봐요.',words:[{e:'👁️',h:'目標',hl:'目',r:'목표',m:'이루려는 것'},{e:'😍',h:'注目',hl:'目',r:'주목',m:'눈여겨 봄'}]},'耳':{r:'이',m:'귀',e:'👂',w:['目','口'],story:'귀의 구불구불한 모양이에요!',flip:'귀! 소리를 들어요.',words:[{e:'📢',h:'耳目',hl:'耳',r:'이목',m:'귀와 눈, 관심'}]},'父':{r:'부',m:'아버지',e:'👨',w:['母','兄'],story:'손에 막대기를 든 어른 남자 모양이에요!',flip:'아버지! 사랑해요 아빠!',words:[{e:'👪',h:'父母',hl:'父',r:'부모',m:'아버지와 어머니'},{e:'👨‍👦',h:'父子',hl:'父',r:'부자',m:'아버지와 아들'}]},'母':{r:'모',m:'어머니',e:'👩',w:['父','女'],story:'두 팔을 벌린 여자 모양에 점 두 개예요!',flip:'어머니! 사랑해요 엄마!',words:[{e:'👪',h:'父母',hl:'母',r:'부모',m:'아버지와 어머니'},{e:'👩‍👧',h:'母女',hl:'母',r:'모녀',m:'어머니와 딸'}]},'兄':{r:'형',m:'형·오빠',e:'👦',w:['弟','父'],story:'위에는 입(口), 아래는 사람(人)! 크게 말하는 형이에요.',flip:'형·오빠!',words:[{e:'👦👶',h:'兄弟',hl:'兄',r:'형제',m:'형과 아우'}]},'弟':{r:'제',m:'남동생',e:'👶',w:['兄','子'],story:'활을 걸어놓은 모양! 배우는 어린 동생이에요.',flip:'남동생!',words:[{e:'👦👶',h:'兄弟',hl:'弟',r:'형제',m:'형과 아우'}]},'子':{r:'자',m:'아들',e:'🧒',w:['女','弟'],story:'팔을 벌린 아기의 모습이에요!',flip:'아들!',words:[{e:'🧒',h:'子女',hl:'子',r:'자녀',m:'아들과 딸'}]},'女':{r:'녀',m:'딸·여자',e:'👧',w:['子','母'],story:'무릎을 꿇고 손을 모은 여자의 모습이에요!',flip:'여자!',words:[{e:'👧',h:'少女',hl:'女',r:'소녀',m:'어린 여자'},{e:'👩',h:'女子',hl:'女',r:'여자',m:'여성'}]},'東':{r:'동',m:'동쪽',e:'🌅',w:['西','南'],story:'해(日)가 나무(木) 사이로 떠오르는 모양이에요!',flip:'동쪽! 해가 뜨는 방향이에요.',words:[{e:'🧭',h:'東西',hl:'東',r:'동서',m:'동쪽과 서쪽'}]},'西':{r:'서',m:'서쪽',e:'🌇',w:['東','北'],story:'새가 둥지에 돌아와 앉는 저녁 모양이에요!',flip:'서쪽! 해가 지는 방향이에요.',words:[{e:'🧭',h:'東西',hl:'西',r:'동서',m:'동쪽과 서쪽'}]},'南':{r:'남',m:'남쪽',e:'🌴',w:['北','東'],story:'따뜻한 남쪽 악기 모양에서 나왔어요!',flip:'남쪽! 따뜻한 곳이에요.',words:[{e:'🗺️',h:'南北',hl:'南',r:'남북',m:'남쪽과 북쪽'}]},'北':{r:'북',m:'북쪽',e:'❄️',w:['南','西'],story:'두 사람이 등을 맞댄 모양이에요!',flip:'북쪽! 추운 방향이에요.',words:[{e:'🗺️',h:'南北',hl:'北',r:'남북',m:'남쪽과 북쪽'},{e:'❄️',h:'北極',hl:'北',r:'북극',m:'가장 북쪽 끝'}]},'大':{r:'대',m:'크다',e:'🐘',w:['小','上'],story:'팔을 양쪽으로 크게 벌린 사람 모습이에요!',flip:'크다! 코끼리처럼 커요.',words:[{e:'🎊',h:'大會',hl:'大',r:'대회',m:'큰 모임이나 경기'},{e:'🧑‍🎓',h:'大學',hl:'大',r:'대학',m:'대학교'}]},'小':{r:'소',m:'작다',e:'🐭',w:['大','下'],story:'가운데 작은 점에서 양쪽으로 획이 나온 모양이에요!',flip:'작다! 쥐처럼 작아요.',words:[{e:'📖',h:'小說',hl:'小',r:'소설',m:'이야기 책'}]},'上':{r:'상',m:'위',e:'⬆️',w:['下','大'],story:'기준선 위로 획이 올라가는 모양이에요!',flip:'위! 하늘을 향해 올라가요.',words:[{e:'⬆️',h:'上昇',hl:'上',r:'상승',m:'위로 올라감'},{e:'🏆',h:'最上',hl:'上',r:'최상',m:'가장 위, 최고'}]},'下':{r:'하',m:'아래',e:'⬇️',w:['上','小'],story:'기준선 아래로 획이 내려가는 모양이에요!',flip:'아래! 땅을 향해 내려가요.',words:[{e:'🏚️',h:'地下',hl:'下',r:'지하',m:'땅 아래'}]},'先':{r:'선',m:'먼저·앞',e:'🙋',w:['生','學'],story:'발자국이 앞서 나가는 모양이에요!',flip:'먼저! 선생님은 먼저 배운 분이에요.',words:[{e:'📚',h:'先生',hl:'先',r:'선생',m:'선생님'},{e:'🏃',h:'先頭',hl:'先',r:'선두',m:'맨 앞'}]},'生':{r:'생',m:'살다·나다',e:'🌱',w:['先','王'],story:'땅에서 새싹이 돋아나는 모양이에요!',flip:'살다! 새싹처럼 자라요.',words:[{e:'📚',h:'先生',hl:'生',r:'선생',m:'선생님'},{e:'🎂',h:'生日',hl:'生',r:'생일',m:'태어난 날'}]},'學':{r:'학',m:'배우다',e:'📖',w:['校','生'],story:'손으로 책을 잡고 아이가 배우는 모습이에요!',flip:'배우다! 한자를 배워요.',words:[{e:'🏫',h:'學校',hl:'學',r:'학교',m:'배우는 곳'},{e:'🎓',h:'學生',hl:'學',r:'학생',m:'배우는 사람'}]},'校':{r:'교',m:'학교',e:'🏫',w:['學','先'],story:'나무(木)로 지어진 건물에서 배우는 곳이에요!',flip:'학교! 친구들과 배워요.',words:[{e:'🏫',h:'學校',hl:'校',r:'학교',m:'배우는 곳'},{e:'📣',h:'校長',hl:'校',r:'교장',m:'학교의 최고 선생님'}]},'王':{r:'왕',m:'왕·임금',e:'👑',w:['生','先'],story:'하늘·땅·사람을 하나로 잇는 큰 존재예요!',flip:'왕! 왕관을 쓴 임금이에요.',words:[{e:'👑',h:'王子',hl:'王',r:'왕자',m:'왕의 아들'},{e:'🏰',h:'王國',hl:'王',r:'왕국',m:'왕이 다스리는 나라'}]},'年':{r:'년',m:'해·년',e:'🗓️',w:['月','日'],story:'곡식이 익어가는 한 해의 모습이에요!',flip:'년! 한 해가 지나면 나이도 늘어요.',words:[{e:'🎊',h:'新年',hl:'年',r:'신년',m:'새해'},{e:'🎂',h:'年齡',hl:'年',r:'연령',m:'나이'}]}};
+const CATS=[{id:'num',name:'숫자',emoji:'🔢',bg:'linear-gradient(135deg,#ef5350,#b71c1c)',chars:[{h:'一',w:['二','三']},{h:'二',w:['一','三']},{h:'三',w:['二','四']},{h:'四',w:['三','五']},{h:'五',w:['四','六']},{h:'六',w:['五','七']},{h:'七',w:['六','八']},{h:'八',w:['七','九']},{h:'九',w:['八','十']},{h:'十',w:['九','八']}]},{id:'nat',name:'자연',emoji:'🌿',bg:'linear-gradient(135deg,#66bb6a,#1b5e20)',chars:[{h:'山',w:['水','火']},{h:'水',w:['山','木']},{h:'火',w:['水','土']},{h:'木',w:['火','金']},{h:'金',w:['木','土']},{h:'土',w:['金','山']},{h:'天',w:['地','山']},{h:'地',w:['天','水']},{h:'風',w:['雨','天']},{h:'雨',w:['風','水']}]},{id:'day',name:'요일',emoji:'📅',bg:'linear-gradient(135deg,#42a5f5,#0d47a1)',chars:[{h:'月',w:['火','水']},{h:'火',w:['月','木']},{h:'水',w:['火','木']},{h:'木',w:['水','金']},{h:'金',w:['木','土']},{h:'土',w:['金','日']},{h:'日',w:['土','月']}]},{id:'bod',name:'신체',emoji:'🧑',bg:'linear-gradient(135deg,#ab47bc,#4a148c)',chars:[{h:'人',w:['口','手']},{h:'口',w:['人','耳']},{h:'手',w:['足','目']},{h:'足',w:['手','口']},{h:'目',w:['耳','手']},{h:'耳',w:['目','口']}]},{id:'fam',name:'가족',emoji:'👨‍👩‍👧',bg:'linear-gradient(135deg,#ff7043,#bf360c)',chars:[{h:'父',w:['母','兄']},{h:'母',w:['父','女']},{h:'兄',w:['弟','父']},{h:'弟',w:['兄','子']},{h:'子',w:['女','弟']},{h:'女',w:['子','母']}]},{id:'dir',name:'방향·크기',emoji:'🧭',bg:'linear-gradient(135deg,#26c6da,#006064)',chars:[{h:'東',w:['西','南']},{h:'西',w:['東','北']},{h:'南',w:['北','東']},{h:'北',w:['南','西']},{h:'大',w:['小','上']},{h:'小',w:['大','下']},{h:'上',w:['下','大']},{h:'下',w:['上','小']}]},{id:'sch',name:'학교·생활',emoji:'🏫',bg:'linear-gradient(135deg,#ffa726,#e65100)',chars:[{h:'先',w:['生','學']},{h:'生',w:['先','王']},{h:'學',w:['校','生']},{h:'校',w:['學','先']},{h:'王',w:['生','先']},{h:'年',w:['月','日']}]}];
+let players=[],curIdx=0,curCat=null,curChars=[],curCh=0,curPhase=0,quizDone=false,flipped=false,earned=0,selPreset='',visitedChars=new Set();
+function me(){return players[curIdx];}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');}
+function shuf(a){return[...a].map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);}
+function speak(t){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=0.82;u.pitch=1.1;speechSynthesis.speak(u);}
+function pickPreset(name,idx){selPreset=name;document.getElementById('nIn').value='';document.querySelectorAll('.pBtn').forEach((b,i)=>b.classList.toggle('sel',i===idx));document.getElementById('startBtn').disabled=false;}
+function onType(){selPreset='';document.querySelectorAll('.pBtn').forEach(b=>b.classList.remove('sel'));document.getElementById('startBtn').disabled=document.getElementById('nIn').value.trim().length===0;}
+function doStart(){const name=selPreset||document.getElementById('nIn').value.trim();if(!name)return;const ex=players.findIndex(p=>p.name===name);if(ex>=0){curIdx=ex;}else{players.push({name,score:0,done:[]});curIdx=players.length-1;}goHome();}
+function goHome(){document.getElementById('hName').textContent=me().name+' 👋';document.getElementById('hScore').textContent=me().score;buildGrid();buildSb('sbBody');show('sHome');}
+function buildGrid(){const g=document.getElementById('catGrid');g.innerHTML='';CATS.forEach(cat=>{const done=me().done.includes(cat.id);const d=document.createElement('div');d.className='catCard';d.style.background=cat.bg;d.innerHTML='<div class="c-em">'+cat.emoji+'</div><div class="c-nm">'+cat.name+'</div><div class="c-ct">'+cat.chars.length+'개 한자</div>'+(done?'<div class="done-b">✅</div>':'');d.onclick=()=>startCat(cat);g.appendChild(d);});}
+function buildSb(id){const el=document.getElementById(id);if(!players.length){el.innerHTML='<div class="sb-mt">아직 기록이 없어요!</div>';return;}const s=[...players].sort((a,b)=>b.score-a.score);const mx=s[0].score||1;const md=['🥇','🥈','🥉'];el.innerHTML=s.map((p,i)=>'<div class="sb-row"><span class="sb-rank">'+(md[i]||'🏅')+'</span><span class="sb-pn">'+p.name+'</span><div class="sb-bw"><div class="sb-b" style="width:'+Math.round(p.score/mx*100)+'%"></div></div><span class="sb-pts">'+p.score+'점</span></div>').join('');}
+function switchPlayer(){selPreset='';document.getElementById('nIn').value='';document.getElementById('startBtn').disabled=true;document.querySelectorAll('.pBtn').forEach(b=>b.classList.remove('sel'));show('sName');}
+function startCat(cat){curCat=cat;curChars=cat.chars;curCh=0;curPhase=0;earned=0;visitedChars=new Set();loadLearn();show('sLearn');}
+function retryCat(){startCat(curCat);}
+function buildCharList(){const list=document.getElementById('charList');if(!list)return;list.innerHTML='';curChars.forEach((c,i)=>{const d=HD[c.h];const chip=document.createElement('div');chip.className='char-chip'+(i===curCh?' cur':'')+(visitedChars.has(i)?' visited':'');chip.innerHTML='<div class="chip-hj">'+c.h+'</div><div class="chip-rd">'+(d?d.r:'')+'</div>'+(visitedChars.has(i)?'<div class="chip-done">✅</div>':'');chip.onclick=(()=>{const idx=i;return()=>{curCh=idx;curPhase=0;quizDone=false;flipped=false;loadLearn();};})();list.appendChild(chip);});const cur=list.querySelector('.cur');if(cur)cur.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});}
+function loadLearn(){quizDone=false;flipped=false;document.getElementById('lName').textContent=me().name;document.getElementById('lScore').textContent=me().score;document.getElementById('charCtr').textContent=(curCh+1)+' / '+curChars.length+'번째 한자';document.querySelectorAll('.ph-dot').forEach((d,i)=>d.classList.toggle('act',i===curPhase));document.getElementById('prevPhBtn').disabled=curPhase===0&&curCh===0;document.getElementById('nextPhBtn').textContent=curPhase===3?(curCh<curChars.length-1?'다음 한자 →':'완료 🎉'):'다음 ▶';buildCharList();const hj=curChars[curCh].h;const d=HD[hj];const card=document.getElementById('learnCard');if(curPhase===0){card.innerHTML=buildOrigin(hj,d);animateOrigin();}if(curPhase===1){card.innerHTML=buildQuiz(hj,d);setTimeout(()=>speak(d.r),350);}if(curPhase===2){card.innerHTML=buildRead(hj,d);setTimeout(()=>speak(d.r),500);}if(curPhase===3){card.innerHTML=buildRelated(hj,d);}}
+function goPhase(p){if(p<0||p>3)return;curPhase=p;loadLearn();}
+function onNext(){if(curPhase<3){curPhase++;loadLearn();}else{if(curCh<curChars.length-1){curCh++;curPhase=0;loadLearn();}else{endCat();}}}
+function buildOrigin(hj,d){const hasSvg=!!SVG[hj];if(hasSvg){return'<div class="orig-wrap"><div class="orig-ttl">📖 이 한자는 어디서 왔을까요?</div><div class="orig-steps"><div class="orig-step" id="os0"><div class="s-em">'+d.e+'</div><div class="s-lbl">실제 모습</div></div><div class="orig-arr" id="oa0">→</div><div class="orig-step" id="os1">'+SVG[hj]+'<div class="s-lbl">옛날 그림</div></div><div class="orig-arr" id="oa1">→</div><div class="orig-step" id="os2"><div class="s-hj">'+hj+'</div><div class="s-lbl">오늘날 한자</div></div></div><div class="orig-story" id="ostory">'+d.story+'</div></div>';}else{return'<div class="orig-wrap"><div class="orig-ttl">📖 이 한자를 알아봐요!</div><div class="orig-steps"><div class="orig-step" id="os0"><div class="s-em">'+d.e+'</div><div class="s-lbl">'+d.m+'</div></div><div class="orig-arr" id="oa0">→</div><div class="orig-step" id="os2"><div class="s-hj">'+hj+'</div><div class="s-lbl">한자 '+d.r+'</div></div></div><div class="orig-story" id="ostory">'+d.story+'</div></div>';}}
+function animateOrigin(){const steps=['os0','os1','os2'].filter(id=>document.getElementById(id));const arrows=['oa0','oa1'].filter(id=>document.getElementById(id));steps.forEach((id,i)=>setTimeout(()=>{const el=document.getElementById(id);if(el)el.classList.add('show');},i*300));arrows.forEach((id,i)=>setTimeout(()=>{const el=document.getElementById(id);if(el)el.classList.add('show');},i*300+200));setTimeout(()=>{const el=document.getElementById('ostory');if(el)el.classList.add('show');},steps.length*300+200);setTimeout(()=>speak(HD[curChars[curCh].h].r),400);}
+function buildQuiz(hj,d){const opts=shuf([hj,...curChars[curCh].w]);const btns=opts.map(ch=>'<button class="ch" onclick="checkQ(\''+ch+'\',\''+hj+'\',this)">'+ch+'<span class="cr">'+(R[ch]||'')+'</span></button>').join('');return'<div class="quiz-wrap"><div class="q-lbl">어떤 한자일까요?</div><div class="q-pic">'+d.e+'</div><div class="q-hint">"'+d.r+'" — '+d.m+'</div><div class="choices">'+btns+'</div><div class="q-fb" id="qfb"></div></div>';}
+function checkQ(sel,correct,btn){if(quizDone)return;quizDone=true;document.querySelectorAll('.ch').forEach(b=>b.setAttribute('disabled',''));const fb=document.getElementById('qfb');if(sel===correct){btn.classList.add('correct');fb.textContent='🎉 정답! 잘했어요!';fb.className='q-fb ok';me().score++;earned++;document.getElementById('lScore').textContent=me().score;visitedChars.add(curCh);buildCharList();floatPlus();speak('정답');}else{btn.classList.add('wrong');document.querySelectorAll('.ch').forEach(b=>{if(b.childNodes[0].nodeValue===correct||b.textContent.trim().startsWith(correct))b.classList.add('correct');});fb.textContent='💪 정답은 '+correct+'('+HD[correct].r+') 이에요!';fb.className='q-fb no';speak('틀렸어요, 정답은 '+HD[correct].r);}}
+function buildRead(hj,d){return'<div class="read-wrap"><div class="q-lbl">카드를 탭해서 뒤집어봐요!</div><div class="flip-outer" onclick="doFlip()"><div class="flip-inner" id="flipInner"><div class="fface ffront"><div class="f-hj">'+hj+'</div><div class="f-rd">'+d.r+'</div><div class="f-mn">'+d.m+'</div><div class="f-hint">👆 탭해서 뒤집기</div></div><div class="fface fback"><div class="b-pic">'+d.e+'</div><div class="b-txt">'+d.flip+'</div></div></div></div><button class="speak-btn" onclick="speak(\''+d.r+'\')">🔊 "'+d.r+'" 듣기</button></div>';}
+function doFlip(){flipped=!flipped;const el=document.getElementById('flipInner');if(el){el.classList.toggle('flipped',flipped);if(flipped)setTimeout(()=>speak(HD[curChars[curCh].h].r),400);}}
+function buildRelated(hj,d){const cards=(d.words||[]).map(w=>{const hw=w.h.replace(new RegExp(w.hl,'g'),'<span class="hl">'+w.hl+'</span>');return'<div class="rcard" onclick="speak(\''+w.r+'\')"><div class="r-em">'+w.e+'</div><div class="r-hj">'+hw+'</div><div class="r-rd">'+w.r+'</div><div class="r-mn">'+w.m+'</div></div>';}).join('');let sp='';if(d.special){const items=d.special.items.map((it,i)=>(i>0?'<span class="sp-arr">→</span>':'')+'<div class="sp-item"><div class="sp-hj">'+it.h+'</div><div class="sp-lb">'+it.l+'</div></div>').join('');sp='<div class="special"><div class="sp-ttl">✨ '+d.special.title+'</div><div class="sp-row">'+items+'</div></div>';}return'<div class="rel-wrap"><div class="rel-ttl">📚 "'+d.r+'"이 들어간 단어들</div><div class="rel-sub"><span style="color:#e65100;font-weight:900;">'+hj+'</span>가 어디 있는지 찾아봐요! 탭하면 읽어줘요 👀</div><div class="rel-grid">'+cards+'</div>'+sp+'</div>';}
+function endCat(){if(!me().done.includes(curCat.id))me().done.push(curCat.id);document.getElementById('cpName').textContent=me().name;document.getElementById('cpScore').textContent=me().score;const tot=curChars.length,pct=earned/tot;let em='🎉',ttl='잘했어요!';if(pct===1){em='🏆';ttl='완벽해요! 한자 박사!';}else if(pct>=.7){em='🌟';ttl='정말 잘했어요!';}else if(pct>=.4){em='😊';ttl='조금만 더 연습해봐요!';}else{em='💪';ttl='다시 한번 도전해봐요!';}document.getElementById('cpEm').textContent=em;document.getElementById('cpTtl').textContent=ttl;document.getElementById('cpMsg').textContent=tot+'개 중 '+earned+'개 정답!';document.getElementById('cpEarned').textContent='+'+earned+'점 획득!';show('sComp');speak(ttl);}
+function floatPlus(){const el=document.createElement('div');el.className='plus-anim';el.textContent='+1점 ⭐';document.body.appendChild(el);setTimeout(()=>el.remove(),950);}
+</script>
+</body>
+</html>
